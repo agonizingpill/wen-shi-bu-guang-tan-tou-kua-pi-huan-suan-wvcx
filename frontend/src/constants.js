@@ -2,6 +2,7 @@ export const modes = {high: '亮档 · 补光', low: '暗档 · 遮光'};
 export const states = {
   draft: '待见证', witnessed: '已见证', discarded: '已作废', queued: '等待拟合',
   ready: '待签发', rejected: '覆盖或质量未过', active: '现行', retired: '已替换',
+  open: '待复测', posted: '已复测入账',
 };
 export const roles = {technician: '采样岗', supervisor: '校准班长', viewer: '育苗查阅'};
 export const referenceDay = '2026-11-23';

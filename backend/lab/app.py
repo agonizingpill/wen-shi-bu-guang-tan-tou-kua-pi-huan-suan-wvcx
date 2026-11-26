@@ -7,7 +7,7 @@ from redis.exceptions import RedisError
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from . import auth, calibration_routes, installation, readings, segment_routes
+from . import adjustment_routes, auth, calibration_routes, installation, readings, segment_routes
 from .database import initialize
 from .middlewares import correlate, prevent_stale_session, reject_integrity_conflict
 from .settings import REDIS_URL, SEED_DEMO
@@ -30,8 +30,15 @@ app.middleware("http")(prevent_stale_session)
 app.middleware("http")(correlate)
 app.add_exception_handler(IntegrityError, reject_integrity_conflict)
 
-for module in (auth, installation, readings, segment_routes, calibration_routes):
+ROUTERS = (auth, installation, readings, segment_routes, calibration_routes,
+           adjustment_routes)
+
+for module in ROUTERS:
     app.include_router(module.router)
+
+# 兼容直接对后端使用 /api 前缀的调用（经 nginx 时前缀会被剥离，两套并存互不影响）。
+for module in ROUTERS:
+    app.include_router(module.router, prefix="/api")
 
 
 @app.get("/health")

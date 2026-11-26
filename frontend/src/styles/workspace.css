@@ -54,3 +54,20 @@ details summary { cursor: pointer; }
   #content { padding: 1rem; }
   aside.paper-form, aside.margin-note { margin-top: 0.9rem; }
 }
+
+/* 调灯单 */
+.order-board { margin: 0 0 1.4rem; }
+.order-list { display: grid; gap: 0.9rem; }
+.order-card { border: 1px solid var(--line); border-top: 5px solid var(--green); background: var(--paper); padding: 1rem 1.1rem; min-width: 0; }
+.order-card.is-posted { border-top-color: var(--muted); opacity: 0.96; }
+.order-head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.order-head h3 { margin: 0; font-family: var(--serif); font-size: 1.08rem; }
+.order-meta { color: var(--muted); font-size: 0.88rem; margin: 0.2rem 0 0.7rem; }
+.candidate-line { font-size: 0.88rem; margin-bottom: 0.8rem; }
+.chips { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin-left: 0.3rem; }
+.chip { padding: 0.28rem 0.62rem; font-size: 0.86rem; border: 1px solid var(--green); background: var(--leaf); color: var(--green); border-radius: 999px; }
+.chip:hover:not(:disabled) { background: var(--green); color: var(--paper); filter: none; }
+.retest-form { border-top: 1px dashed var(--line); padding-top: 0.7rem; }
+.retest-action { align-content: end; }
+.posted-line { border-top: 1px dashed var(--line); padding-top: 0.7rem; margin-bottom: 0.6rem; }
+.retry-btn { font-size: 0.85rem; padding: 0.45rem 0.7rem; }

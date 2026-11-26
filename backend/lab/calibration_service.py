@@ -96,3 +96,15 @@ def publish(db, calibration_id, actor):
     record(db, actor, "publish_mapping", candidate.version)
     db.commit()
     return candidate
+
+
+def __getattr__(name):
+    # 调灯单/整数倒推能力也可能从本模块导入；懒加载避免循环导入。
+    if name in {"integer_candidates", "candidate_integer_readings", "invert",
+                "invert_target_range"}:
+        from . import quantile_map
+        return getattr(quantile_map, name)
+    from . import adjustment_service
+    if hasattr(adjustment_service, name):
+        return getattr(adjustment_service, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

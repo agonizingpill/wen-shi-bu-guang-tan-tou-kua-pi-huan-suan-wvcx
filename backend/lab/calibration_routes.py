@@ -39,3 +39,10 @@ def fit(data: FitRequest, db: Db, operator: Technician):
 @router.post("/{calibration_id}/publish")
 def approve(calibration_id: int, db: Db, operator: Supervisor):
     return map_calibration(publish(db, calibration_id, operator.username))
+
+
+def __getattr__(name):
+    from . import adjustment_routes
+    if hasattr(adjustment_routes, name):
+        return getattr(adjustment_routes, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

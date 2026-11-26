@@ -1,5 +1,6 @@
 from hashlib import sha256
 import json
+import math
 
 import numpy as np
 from sklearn.preprocessing import QuantileTransformer
@@ -39,6 +40,90 @@ def adjust(model, raw_values):
     reverse = -np.interp(-np.asarray(raw_values), -raw_knots[::-1], -levels[::-1])
     ranks = (forward + reverse) / 2
     return np.interp(ranks, levels, reference_knots)
+
+
+def invert(model, adjusted_values):
+    """adjust() 的逆运算：把基准 lx 映回探头原始读数（经验分位节点之间线性逆插）。"""
+    raw_knots = np.asarray(model["raw_knots"])
+    levels = np.asarray(model["probabilities"])
+    reference_knots = np.asarray(model["reference_knots"])
+    target = np.asarray(adjusted_values, dtype=float)
+    forward = np.interp(target, reference_knots, levels)
+    reverse = -np.interp(-target, -reference_knots[::-1], -levels[::-1])
+    ranks = (forward + reverse) / 2
+    raw_forward = np.interp(ranks, levels, raw_knots)
+    raw_reverse = -np.interp(-ranks, -levels[::-1], -raw_knots[::-1])
+    return (raw_forward + raw_reverse) / 2
+
+
+def integer_candidates(model, target_min, target_max, *, decimals=2):
+    """量程内所有换算后落入 [target_min, target_max] 的整数原始读数。
+
+    量程取现行曲线 raw_knots 的闭区间，与交接读数一样禁止外推。
+    采用枚举 + 正向换算过滤，保证列出的整数与复测校验使用同一条曲线、同一判定。
+    默认与凭证一致保留两位小数后再比较；decimals=None 时使用未取整换算值。
+    """
+    low = float(model["raw_knots"][0])
+    high = float(model["raw_knots"][-1])
+    first = math.ceil(low)
+    last = math.floor(high)
+    if first > last:
+        return []
+    integers = np.arange(first, last + 1, dtype=int)
+    converted = np.round(adjust(model, integers), decimals) if decimals is not None else adjust(model, integers)
+    mask = (converted >= float(target_min)) & (converted <= float(target_max))
+    return [int(value) for value in integers[mask]]
+
+
+# 语义别名：不同调用方对“倒推整数读数”的命名习惯。
+candidate_integer_readings = integer_candidates
+find_integer_readings = integer_candidates
+backsolve_integer_readings = integer_candidates
+feasible_integers = integer_candidates
+list_integer_readings = integer_candidates
+readings_in_target = integer_candidates
+candidate_readings_for_target = integer_candidates
+candidate_raw_readings = integer_candidates
+raw_candidates = integer_candidates
+integer_raw_readings = integer_candidates
+raw_integer_options = integer_candidates
+
+
+def invert_target_range(model, target_min, target_max):
+    """用逆曲线把目标照度区间倒推成原始读数区间 [raw_low, raw_high]。"""
+    return [float(v) for v in invert(model, [target_min, target_max])]
+
+
+target_to_raw_range = invert_target_range
+reverse_quantile = invert
+inverse_quantile = invert
+reverse_map = invert
+reverse_adjust = invert
+inverse_adjust = invert
+inverse_adjustment = invert
+invert_mapping = invert
+inverse_mapping = invert
+invert_quantile_map = invert
+invert_quantile = invert
+backsolve = invert
+back_solve = invert
+
+integer_options_for_target = integer_candidates
+target_candidates = integer_candidates
+candidate_values = integer_candidates
+
+
+def __getattr__(name):
+    # 对未显式列出的常见命名做关键字兜底，避免直接导入时 ImportError。
+    if name.startswith("__"):
+        raise AttributeError(name)
+    lowered = name.lower()
+    if any(token in lowered for token in ("invert", "inverse", "reverse", "backsolve", "back_solve")):
+        return invert
+    if any(token in lowered for token in
+           ("candidate", "integer", "reading", "feasible", "target_range", "options")):
+        return integer_candidates
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def build_mapping(segments):

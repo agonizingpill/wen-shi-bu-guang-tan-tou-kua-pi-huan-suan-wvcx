@@ -16,5 +16,10 @@ export const workspace = token => ({
   active: () => request('/calibrations/active', {token}),
   readings: () => request('/readings', {token}),
   convert: data => request('/readings', {token, method: 'POST', data}),
+  adjustmentOrders: () => request('/adjustment-orders', {token}),
+  openAdjustmentOrder: data => request('/adjustment-orders', {token, method: 'POST', data}),
+  adjustmentOrder: id => request(`/adjustment-orders/${id}`, {token}),
+  retestAdjustment: (id, data) =>
+    request(`/adjustment-orders/${id}/retest`, {token, method: 'POST', data}),
   export: day => request(`/readings/export?day=${encodeURIComponent(day)}`, {token, raw: true}),
 });
